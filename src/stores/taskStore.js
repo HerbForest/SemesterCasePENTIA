@@ -2,12 +2,15 @@
 import { ref, computed } from 'vue';
 import { db } from '@/config/firebase';
 import { doc, getDocs, collection, setDoc, deleteDoc } from 'firebase/firestore';
+import { useFeedback } from '@/composables/useFeedback';
+
 
 /**
  * Store til håndtering af opgaver (tasks) fra Firestore.
  * Understøtter både enkelt-projekt visning og tværgående overblik på tværs af projekter.
  */
 export const useTaskStore = defineStore('task', () => {
+	const { show } = useFeedback();
 	/**
 	 * Tasks tilknyttet det aktuelt valgte projekt
 	 * @type {Array}
@@ -72,8 +75,10 @@ export const useTaskStore = defineStore('task', () => {
 		try {
 			await setDoc(doc(collection(db, 'projects', projectId, 'tasks'), String(task.id)), task);
 			tasks.value.push(task);
+			show('task oprettet', 'success')
 		} catch (error) {
 			console.error('Fejl ved tilføjelse af task:', error);
+			show('task kunne ikke oprettes', 'error')
 		}
 	};
 
@@ -101,8 +106,10 @@ export const useTaskStore = defineStore('task', () => {
 		try {
 			await deleteDoc(doc(db, 'projects', projectId, 'tasks', String(taskId)));
 			tasks.value = tasks.value.filter((t) => t.id !== taskId);
+			show('task kunne ikke slettes', 'error');
 		} catch (error) {
 			console.error('Fejl ved sletning af task:', error);
+			show('task kunne ikke slettes', 'error');
 		}
 	};
 

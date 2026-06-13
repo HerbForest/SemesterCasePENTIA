@@ -21,3 +21,16 @@ export const getPhaseStatus = (tasks) => {
 		timeLeft: null,
 	}));
 };
+/**
+	 * Finder den aktive fase i en liste af parent tasks.
+	 * Prioriterer: igangværende → ikke startet → seneste.
+	 * @param {Array} parentTaskArray - Liste af parent tasks med progress-felt
+	 * @returns {Object|undefined} Den aktive parent task
+	 */
+
+export const findActivePhase = (parentTaskArray) => {
+	return (parentTaskArray.find((task) => task.progress > 0 && task.progress < 100) ??
+		parentTaskArray.find((task) => task.progress === 0) ??
+		parentTaskArray.at(-1)
+	);
+};

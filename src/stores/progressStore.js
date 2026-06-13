@@ -3,6 +3,9 @@ import { computed } from 'vue';
 import { db } from '@/config/firebase';
 import { doc, setDoc } from 'firebase/firestore';
 import { useTaskStore } from './taskStore';
+import { calcProgress, calcCompletionPercentage } from '@/utils/ProgressCalc';
+import { findActivePhase } from '@/utils/phaseStatus';
+
 
 /**
  * Store til beregning og synkronisering af fremgang på tasks og faser.
@@ -11,21 +14,8 @@ import { useTaskStore } from './taskStore';
 export const useProgressStore = defineStore('progress', () => {
 	const taskStore = useTaskStore();
 
-	/**
-	 * Beregner datodrevet fremgang for en enkelt task i procent.
-	 * Returnerer 0 hvis i dag er før startdato, 100 hvis efter slutdato.
-	 * @param {Object} task - Task med startDate og endDate som datostrenge
-	 * @returns {number} Fremgang fra 0–100
-	 */
-	const calcProgress = (task) => {
-		const today = new Date();
-		today.setHours(0, 0, 0, 0);
-		const start = new Date(task.startDate);
-		const end = new Date(task.endDate);
-		if (today <= start) return 0;
-		if (today >= end) return 100;
-		return Math.round(((today - start) / (end - start)) * 100);
-	};
+
+
 
 	/**
 	 * Beregner fremgang for en parent task som gennemsnit af dens children.
@@ -40,30 +30,7 @@ export const useProgressStore = defineStore('progress', () => {
 		return Math.round(totalProgress / children.length);
 	};
 
-	/**
-	 * Beregner færdiggørelsesprocent ud fra en liste af tasks med progress-felt.
-	 * @param {Array<{progress: number}>} taskWithProgress - Liste af tasks
-	 * @returns {number} Andel af tasks med progress === 100, i procent
-	 */
-	const calcCompletionPercentage = (taskWithProgress) => {
-		if (!taskWithProgress.length) return 0;
-		const completed = taskWithProgress.filter((task) => task.progress === 100).length;
-		return Math.round((completed / taskWithProgress.length) * 100);
-	};
 
-	/**
-	 * Finder den aktive fase i en liste af parent tasks.
-	 * Prioriterer: igangværende → ikke startet → seneste.
-	 * @param {Array} parentTaskArray - Liste af parent tasks med progress-felt
-	 * @returns {Object|undefined} Den aktive parent task
-	 */
-	const findActivePhase = (parentTaskArray) => {
-		return (
-			parentTaskArray.find((task) => task.progress > 0 && task.progress < 100) ??
-			parentTaskArray.find((task) => task.progress === 0) ??
-			parentTaskArray.at(-1)
-		);
-	};
 
 	/**
 	 * Alle tasks beriget med beregnet fremgang.
@@ -84,8 +51,11 @@ export const useProgressStore = defineStore('progress', () => {
 	 */
 	const tasksAsTree = computed(() => {
 		const withProgress = tasksWithDateProgress.value.map((task) => ({ ...task, children: [] }));
+		
 		const taskMap = Object.fromEntries(withProgress.map((task) => [task.id, task]));
+		//her gemmes array af phases
 		const rootTasks = [];
+		
 		withProgress.forEach((task) => {
 			if (task.isParent) rootTasks.push(task);
 			else if (taskMap[task.parentId]) taskMap[task.parentId].children.push(task);
@@ -224,10 +194,8 @@ export const useProgressStore = defineStore('progress', () => {
 		tasksAsTree,
 		activeTasks,
 		parentTasks,
-		calcProgress,
 		getActivePhaseForProject,
 		getOverallProgressForProject,
-		calcParentProgressFromChildren,
 		syncParentProgress,
 		activePhaseTasksCount,
 	};

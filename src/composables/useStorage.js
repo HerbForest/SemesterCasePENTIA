@@ -2,20 +2,23 @@ import { ref } from 'vue';
 import { storage, db } from '@/config/firebase';
 import { ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject } from 'firebase/storage';
 import { collection, addDoc, deleteDoc, doc, where, getDocs, query } from 'firebase/firestore';
+import { useFeedback } from '@/composables/useFeedback';
 
 export const useStorage = () => {
+	const { show } = useFeedback();
+
 	const uploading = ref(false);
 	const uploadProgress = ref(0);
 	const error = ref(null);
 
-    
+
 	const uploadDocument = async (file, projectId, category, uploadedBy) => {
 		console.log('Starter upload:', file.name, projectId);
 		uploading.value = true;
 		uploadProgress.value = 0;
 		error.value = null;
 
-		try{
+		try {
 			const fileRef = storageRef(storage, `projects/${projectId}/documents/${file.name}`);
 
 			const uploadTask = uploadBytesResumable(fileRef, file);
@@ -25,14 +28,13 @@ export const useStorage = () => {
 					(snapshot) => {
 						uploadProgress.value = Math.round(
 							(snapshot.bytesTransferred / snapshot.totalBytes) * 100);
-              
+
 					},
 					reject,
 					resolve
 				);
 			});
 			const downloadUrl = await getDownloadURL(fileRef);
-
 			await addDoc(collection(db, 'documents'), {
 				name: file.name,
 				size: `${Math.round(file.size / 1024)} KB`,
@@ -42,15 +44,19 @@ export const useStorage = () => {
 				projectId: projectId,
 				downloadUrl: downloadUrl
 			});
+
+			show('dokumentet blev uploadet', 'success');
 		} catch (err) {
 			error.value = err.message;
 			console.error('Fejl ved upload:', err);
+
+			show('upload fejlede', 'error');
 		} finally {
 			uploading.value = false;
 		}
 	};
 
-	  const uploadImage = async (file, projectId, phaseId, uploadedBy, description) => {
+	const uploadImage = async (file, projectId, phaseId, uploadedBy, description) => {
 		uploading.value = true;
 		uploadProgress.value = 0;
 		error.value = null;
@@ -82,10 +88,11 @@ export const useStorage = () => {
 				downloadUrl: downloadUrl,
 				date: new Date().toLocaleDateString('da-DK', { day: 'numeric', month: 'long', year: 'numeric' })
 			});
-
+			show('billede uploadet', 'success');
 		} catch (err) {
 			error.value = err.message;
 			console.error('Fejl ved upload af billede:', err);
+			show('Fejl ved upload af billede', 'error');
 		} finally {
 			uploading.value = false;
 		}
@@ -113,9 +120,11 @@ export const useStorage = () => {
 			snap.docs.forEach(async (d) => {
 				await deleteDoc(doc(db, type === 'documents' ? 'documents' : 'images', d.id));
 			});
+			show('fil slettet', 'success');
 		} catch (err) {
 			error.value = err.message;
 			console.error('Fejl ved sletning fra Firestore:', err);
+			show('Fejl ved sletning fra Firestore', 'error');
 		}
 	};
 

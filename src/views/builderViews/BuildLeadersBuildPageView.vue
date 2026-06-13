@@ -16,7 +16,10 @@ import {
 	FileText,
 	Map,
 	ChartColumn,
+	Check,
+	X
 } from '@lucide/vue';
+import Feedback from '@/components/Feedback.vue';
 
 
 const projectStore = useProjectStore();
@@ -76,6 +79,14 @@ const photoFolders = computed(() => {
 			:buttonText='`${folder.count} billeder`' :to="{ name: 'builderImages', params: { projectId: route.params.id } }"
 			:arrow="true" />
 	</div>
+
+	<Feedback>
+		<template #default="{ feedback }">
+			<component :is="feedback.type === 'success' ? Check : X" />
+			<p>{{ feedback.message }}</p>
+		</template>
+	</Feedback>
+
 </template>
 
 <style scoped lang='scss'>

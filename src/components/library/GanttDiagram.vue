@@ -69,27 +69,13 @@ const handleTaskCollapseChange = async (task) => {
 </script>
 
 <template>
-	<GanttChart
-		theme="light"
-		:autoSortByStartDate="true"
-		:tasks="progressStore.tasksAsTree"
-		locale="en-US"
-		:toolbar-config="toolbarConfig"
-		@task-added="handleTaskAdded"
-		@task-updated="handleTaskUpdated"
-		:enable-task-row-moved="true"
-		@task-row-moved="handleTaskRowMoved"
-		@predecessor-added="handlePredecessorAdded"
-		@task-collapse-change="handleTaskCollapseChange"
-		@taskbar-drag-end="handleTaskbarDragEnd"
-		@taskbar-resize-end="handleTaskbarResizeEnd"
-		@task-deleted="handleTaskDeleted"
-		:allowDragAndResize="true"
-		pendingTaskBackgroundColor="#2c687d"
-		completeTaskBackgroundColor="#819098"
-		delayTaskBackgroundColor="#dc2828"
-		ongoingTaskBackgroundColor="#f59e0b"
-	/>
+	<GanttChart theme="light" :autoSortByStartDate="true" :tasks="progressStore.tasksAsTree" locale="en-US"
+		:toolbar-config="toolbarConfig" @task-added="handleTaskAdded" @task-updated="handleTaskUpdated"
+		:enable-task-row-moved="true" @task-row-moved="handleTaskRowMoved" @predecessor-added="handlePredecessorAdded"
+		@task-collapse-change="handleTaskCollapseChange" @taskbar-drag-end="handleTaskbarDragEnd"
+		@taskbar-resize-end="handleTaskbarResizeEnd" @task-deleted="handleTaskDeleted" :allowDragAndResize="true"
+		pendingTaskBackgroundColor="#2c687d" completeTaskBackgroundColor="#819098" delayTaskBackgroundColor="#dc2828"
+		ongoingTaskBackgroundColor="#f59e0b" />
 </template>
 
 <style lang="scss"></style>
