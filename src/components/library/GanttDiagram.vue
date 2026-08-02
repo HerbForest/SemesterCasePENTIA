@@ -23,11 +23,11 @@ const toolbarConfig = {
 };
 
 const cleanTask = (task) =>
-	Object.fromEntries(Object.entries(task).filter(([, v]) => v !== undefined));
+	Object.fromEntries(Object.entries(task).filter(([, v]) => v !== undefined)); //object til array til objekt, clean task fjerne undefinded felter så der ikke opstår fejl
 
 const handleTaskAdded = async (newTask) => {
 	const task = cleanTask(newTask.task);
-	const transformedTask = {
+	const transformedTask = { //oversætter mellem vores data (type) til den fra library
 		...task,
 		isParent: task.type === 'story',
 	};
@@ -40,6 +40,7 @@ const handleTaskUpdated = async ({ task }) => {
 	await progressStore.syncParentProgress(props.projectId);
 };
 
+//at flytte en task, ændre dens placering i rækkefølgen, ikke fremgangsberegningen, kun datoer/status-ændringer.
 const handleTaskRowMoved = async ({ draggedTask }) => {
 	console.log('task-row-moved:', draggedTask);
 	await taskStore.updateTask(props.projectId, draggedTask);
@@ -55,6 +56,7 @@ const handleTaskbarResizeEnd = async (task) => {
 	await progressStore.syncParentProgress(props.projectId);
 };
 
+//en predecessor i Gantt-sammenhæng er en afhængighed mellem tasks (task B kan ikke starte før task A er færdig). 
 const handlePredecessorAdded = async ({ newTask }) => {
 	console.log('predecessor-added:', newTask);
 	await taskStore.updateTask(props.projectId, newTask);

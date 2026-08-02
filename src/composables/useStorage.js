@@ -14,10 +14,14 @@ export const useStorage = () => {
 		uploading.value = true;
 		uploadProgress.value = 0;
 		error.value = null;
+		//Nulstiller state ved start af hver ny upload: markerer at en upload er i gang, nulstiller fremgangsprocent
+
 
 		try{
+			//opretter en reference til hvor filen skal ligge
 			const fileRef = storageRef(storage, `projects/${projectId}/documents/${file.name}`);
 
+			//Starter selve uploaden
 			const uploadTask = uploadBytesResumable(fileRef, file);
 
 			await new Promise((resolve, reject) => {
@@ -31,6 +35,8 @@ export const useStorage = () => {
 					resolve
 				);
 			});
+
+			//hent URL
 			const downloadUrl = await getDownloadURL(fileRef);
 
 			await addDoc(collection(db, 'documents'), {
@@ -46,6 +52,7 @@ export const useStorage = () => {
 			error.value = err.message;
 			console.error('Fejl ved upload:', err);
 		} finally {
+			//uanset fejl eller ej kan der nu uplaodes nyt dokuemt
 			uploading.value = false;
 		}
 	};

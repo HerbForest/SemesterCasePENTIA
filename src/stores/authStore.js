@@ -1,7 +1,8 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
-import { auth } from '@/config/firebase';
+import { auth, db } from '@/config/firebase';
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth';
+import { doc, getDoc } from 'firebase/firestore'; 
 
 /**
  * Auth store til håndtering af Firebase Authentication.
@@ -47,16 +48,24 @@ export const useAuthStore = defineStore('auth', () => {
 		}
 	};
 
-	const authReady = new Promise((resolve) => {
-		onAuthStateChanged(auth, (firebaseUser) => {
-			user.value = firebaseUser;
-			loading.value = false;
-			resolve(firebaseUser);
-		});
-	});
+const role = ref(null);
 
-	const onAuthChange = (callback) => {
-		return onAuthStateChanged(auth, callback);
-	};
-	return { user, loading, login, logout, authReady, onAuthChange };
+const authReady = new Promise((resolve) => {
+    onAuthStateChanged(auth, async (firebaseUser) => {
+        user.value = firebaseUser;
+        if (firebaseUser) {
+            const snap = await getDoc(doc(db, 'users', firebaseUser.uid));
+            role.value = snap.data()?.role;
+        }
+        loading.value = false;
+        resolve(firebaseUser);
+    });
+});
+
+const onAuthChange = (callback) => {
+    return onAuthStateChanged(auth, callback);
+};
+
+	
+	return { user, role, loading, login, logout, authReady, onAuthChange };
 });
